@@ -329,6 +329,11 @@
   .sound-btn .nv { font-family: var(--font-mono); font-size: 0.58rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); background: var(--accent-soft); padding: 0.15rem 0.42rem; border-radius: 999px; flex: 0 0 auto; }
   .sound-btn.playing { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--raised)); }
   .sound-btn.playing .play { background: var(--accent); color: var(--accent-ink); transform: scale(1.08); }
+  .ring-demo { display: flex; align-items: center; justify-content: space-between; gap: 1rem 1.4rem; flex-wrap: wrap; margin-top: 1.4rem; padding: 1.15rem 1.35rem; border: 1px solid var(--line); border-radius: 16px; background: var(--raised); transition: border-color .2s, background .2s; }
+  .ring-demo .ring-txt b { font-weight: 650; font-size: var(--step-0); }
+  .ring-demo .ring-txt small { display: block; color: var(--ink-muted); font-size: var(--step--1); margin-top: 0.15rem; }
+  .ring-demo.ringing { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, var(--raised)); }
+  .ring-demo.ringing #ringBtn { border-color: var(--accent); background: var(--accent-soft); }
 
   @media (max-width: 820px) {
     .steps { grid-template-columns: 1fr; }
@@ -512,12 +517,23 @@
   <div class="wrap">
     <div class="section-head reveal">
       <p class="eyebrow">Le son</p>
-      <h2>Douze sonneries, zéro fichier.</h2>
+      <h2>Seize sonneries, zéro fichier.</h2>
       <p>Chaque son est une courte partition jouée par le navigateur (Web Audio) —
         rien à télécharger, ça marche hors ligne. Clique pour écouter. Tu en choisis
         une par défaut, ou une différente par conversation.</p>
     </div>
     <div class="sound-grid reveal" id="soundGrid"></div>
+
+    <div class="ring-demo reveal" id="ringDemo">
+      <div class="ring-txt">
+        <b>Et une vraie sonnerie d'appel</b>
+        <small>Ce qui sonne quand on t'appelle — un motif qui boucle jusqu'à ce que tu décroches.</small>
+      </div>
+      <button class="btn btn-secondary" id="ringBtn">
+        <span data-ico="call"></span> <span class="rlbl">Écouter</span>
+      </button>
+    </div>
+
     <p class="frame-cap reveal" style="margin-top:1.4rem">
       Monte le son 🔊 — les fréquences visent le médium aigu (700–1600 Hz), là où
       l'oreille et les petits haut-parleurs restituent le mieux.
@@ -924,6 +940,17 @@
       { frequence: 880, depart: 0, duree: 0.18, forme: 'triangle', poids: 0.8 },
       { frequence: 1046, depart: 0.07, duree: 0.18, forme: 'triangle', poids: 0.8 },
       { frequence: 1319, depart: 0.14, duree: 0.24, forme: 'triangle', poids: 0.8 }]],
+    ['aurore', 'Aurore', 'triade montante', true, [
+      { frequence: 784, depart: 0, duree: 0.14, harmonique: true, poids: 0.85 },
+      { frequence: 988, depart: 0.09, duree: 0.14, harmonique: true, poids: 0.85 },
+      { frequence: 1175, depart: 0.18, duree: 0.24, harmonique: true, poids: 0.85 }]],
+    ['plume', 'Plume', 'un souffle, à peine là', true, [
+      { frequence: 1319, depart: 0, duree: 0.12, forme: 'triangle', poids: 0.32 }]],
+    ['toctoc', 'Toc-toc', 'deux coups de bois', true, [
+      { frequence: 780, depart: 0, duree: 0.05, forme: 'square', poids: 0.38 },
+      { frequence: 780, depart: 0.13, duree: 0.06, forme: 'square', poids: 0.38 }]],
+    ['sonar', 'Sonar', 'ping à longue traîne', true, [
+      { frequence: 1046, depart: 0, duree: 0.5, harmonique: true, poids: 0.7 }]],
   ];
 
   let actx = null;
@@ -957,11 +984,10 @@
   }
 
   const grid = document.getElementById('soundGrid');
-  grid.innerHTML = SOUNDS.map(([id, label, feel, isNew]) =>
+  grid.innerHTML = SOUNDS.map(([id, label, feel]) =>
     `<button class="sound-btn" data-sound="${id}">
        <span class="play" data-ico="play"></span>
        <span class="lbl"><b>${label}</b><small>${feel}</small></span>
-       ${isNew ? '<span class="nv">nouveau</span>' : ''}
      </button>`).join('');
   grid.querySelectorAll('[data-ico]').forEach((el) => { el.innerHTML = ICONS[el.dataset.ico] || ''; });
 
@@ -975,5 +1001,31 @@
       clearTimeout(btn._t);
       btn._t = setTimeout(() => btn.classList.remove('playing'), total);
     });
+  });
+
+  // ---------- Sonnerie d'appel : le motif de demarrerSonnerieAppel(), en boucle ----------
+  const RING = [
+    { frequence: 880, depart: 0, duree: 0.16, forme: 'triangle', harmonique: true },
+    { frequence: 1175, depart: 0.13, duree: 0.18, forme: 'triangle', harmonique: true },
+    { frequence: 880, depart: 0.5, duree: 0.16, forme: 'triangle', harmonique: true },
+    { frequence: 1175, depart: 0.63, duree: 0.18, forme: 'triangle', harmonique: true },
+  ];
+  const ringDemo = document.getElementById('ringDemo');
+  const ringBtn = document.getElementById('ringBtn');
+  const ringLbl = ringBtn.querySelector('.rlbl');
+  let ringTimer = null, ringCount = 0;
+  function stopRing() {
+    if (ringTimer) { clearInterval(ringTimer); ringTimer = null; }
+    ringDemo.classList.remove('ringing');
+    ringLbl.textContent = 'Écouter';
+  }
+  ringBtn.addEventListener('click', () => {
+    if (ringTimer) { stopRing(); return; }
+    ringCount = 0;
+    const tick = () => { playNotes(RING, 0.6); if (++ringCount >= 3) stopRing(); };
+    tick();
+    ringTimer = setInterval(tick, 2400);
+    ringDemo.classList.add('ringing');
+    ringLbl.textContent = 'Arrêter';
   });
 </script>
