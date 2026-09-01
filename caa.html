@@ -1,0 +1,1994 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>JMessage CAA — Communication Augmentative et Alternative</title>
+<style>
+:root {
+  --bg: #f5f5f5;
+  --bg-card: #ffffff;
+  --bg-header: #1a1a2e;
+  --bg-sentence: #ffffff;
+  --bg-category: #e8eaf6;
+  --bg-category-active: #3f51b5;
+  --bg-picto: #ffffff;
+  --bg-picto-hover: #e3f2fd;
+  --bg-prediction: #fff3e0;
+  --bg-modal: #ffffff;
+  --bg-overlay: rgba(0,0,0,0.5);
+  --bg-input: #ffffff;
+  --text: #212121;
+  --text-light: #757575;
+  --text-white: #ffffff;
+  --text-category: #37474f;
+  --text-category-active: #ffffff;
+  --text-picto: #333333;
+  --border: #e0e0e0;
+  --border-focus: #3f51b5;
+  --accent: #3f51b5;
+  --accent-light: #7986cb;
+  --danger: #e53935;
+  --danger-light: #ffcdd2;
+  --success: #43a047;
+  --success-light: #c8e6c9;
+  --warning: #ff9800;
+  --shadow: 0 2px 8px rgba(0,0,0,0.1);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.15);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --transition: 0.2s ease;
+  --grid-cols: 5;
+  --picto-size: 100px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121212;
+    --bg-card: #1e1e1e;
+    --bg-header: #0d0d1a;
+    --bg-sentence: #1e1e1e;
+    --bg-category: #2d2d3d;
+    --bg-category-active: #5c6bc0;
+    --bg-picto: #2a2a2a;
+    --bg-picto-hover: #333355;
+    --bg-prediction: #2e2518;
+    --bg-modal: #1e1e1e;
+    --bg-overlay: rgba(0,0,0,0.7);
+    --bg-input: #2a2a2a;
+    --text: #e0e0e0;
+    --text-light: #9e9e9e;
+    --text-category: #b0bec5;
+    --text-category-active: #ffffff;
+    --text-picto: #e0e0e0;
+    --border: #333333;
+    --border-focus: #7986cb;
+    --accent: #7986cb;
+    --accent-light: #9fa8da;
+    --danger: #ef5350;
+    --danger-light: #4a1c1c;
+    --success: #66bb6a;
+    --success-light: #1b3a1b;
+    --shadow: 0 2px 8px rgba(0,0,0,0.3);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.4);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121212;
+  --bg-card: #1e1e1e;
+  --bg-header: #0d0d1a;
+  --bg-sentence: #1e1e1e;
+  --bg-category: #2d2d3d;
+  --bg-category-active: #5c6bc0;
+  --bg-picto: #2a2a2a;
+  --bg-picto-hover: #333355;
+  --bg-prediction: #2e2518;
+  --bg-modal: #1e1e1e;
+  --bg-overlay: rgba(0,0,0,0.7);
+  --bg-input: #2a2a2a;
+  --text: #e0e0e0;
+  --text-light: #9e9e9e;
+  --text-category: #b0bec5;
+  --text-category-active: #ffffff;
+  --text-picto: #e0e0e0;
+  --border: #333333;
+  --border-focus: #7986cb;
+  --accent: #7986cb;
+  --accent-light: #9fa8da;
+  --danger: #ef5350;
+  --danger-light: #4a1c1c;
+  --success: #66bb6a;
+  --success-light: #1b3a1b;
+  --shadow: 0 2px 8px rgba(0,0,0,0.3);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.4);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* HEADER */
+.header {
+  background: var(--bg-header);
+  color: var(--text-white);
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  z-index: 100;
+}
+.header-left { display: flex; align-items: center; gap: 12px; }
+.header-logo {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+.header-logo span { color: var(--accent-light); }
+.header-right { display: flex; align-items: center; gap: 8px; }
+.header-btn {
+  background: rgba(255,255,255,0.1);
+  border: none;
+  color: var(--text-white);
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--transition);
+}
+.header-btn:hover { background: rgba(255,255,255,0.2); }
+.header-btn.active { background: var(--accent); }
+
+/* SENTENCE BAR */
+.sentence-bar {
+  background: var(--bg-sentence);
+  border-bottom: 2px solid var(--border);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 90px;
+  flex-shrink: 0;
+  box-shadow: var(--shadow);
+  z-index: 50;
+}
+.sentence-items {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 0;
+  min-height: 64px;
+  scrollbar-width: thin;
+}
+.sentence-items:empty::before {
+  content: "Touchez des pictogrammes pour construire une phrase...";
+  color: var(--text-light);
+  font-size: 16px;
+  font-style: italic;
+}
+.sentence-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-category);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background var(--transition);
+  position: relative;
+}
+.sentence-item:hover { background: var(--danger-light); }
+.sentence-item img, .sentence-item .emoji-icon {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+.sentence-item .emoji-icon {
+  font-size: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sentence-item span {
+  font-size: 11px;
+  color: var(--text);
+  text-align: center;
+  max-width: 70px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sentence-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.sentence-btn {
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 22px;
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition);
+  color: var(--text-white);
+}
+.sentence-btn.speak {
+  background: var(--success);
+  font-size: 28px;
+}
+.sentence-btn.speak:hover { background: #388e3c; }
+.sentence-btn.backspace { background: var(--warning); }
+.sentence-btn.backspace:hover { background: #f57c00; }
+.sentence-btn.clear { background: var(--danger); }
+.sentence-btn.clear:hover { background: #c62828; }
+
+/* PREDICTION BAR */
+.prediction-bar {
+  background: var(--bg-prediction);
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--border);
+  min-height: 44px;
+}
+.prediction-bar.hidden { display: none; }
+.prediction-label {
+  font-size: 12px;
+  color: var(--text-light);
+  flex-shrink: 0;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.prediction-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 6px 16px;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all var(--transition);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text);
+}
+.prediction-item:hover {
+  background: var(--accent);
+  color: var(--text-white);
+  border-color: var(--accent);
+}
+.prediction-item img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+/* CATEGORY TABS */
+.category-bar {
+  background: var(--bg-card);
+  padding: 8px 16px;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--border);
+  scrollbar-width: none;
+}
+.category-bar::-webkit-scrollbar { display: none; }
+.category-tab {
+  background: var(--bg-category);
+  border: none;
+  border-radius: 20px;
+  padding: 8px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  color: var(--text-category);
+  transition: all var(--transition);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.category-tab:hover { background: var(--accent-light); color: var(--text-white); }
+.category-tab.active {
+  background: var(--bg-category-active);
+  color: var(--text-category-active);
+}
+
+/* MAIN GRID */
+.main-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 16px;
+}
+.picto-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-cols), 1fr);
+  gap: 10px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.picto-cell {
+  background: var(--bg-picto);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all var(--transition);
+  aspect-ratio: 1;
+  min-height: var(--picto-size);
+  position: relative;
+}
+.picto-cell:hover {
+  background: var(--bg-picto-hover);
+  border-color: var(--accent);
+  transform: scale(1.03);
+  box-shadow: var(--shadow);
+}
+.picto-cell:active {
+  transform: scale(0.97);
+}
+.picto-cell.category-color-rouge { border-left: 5px solid #e53935; }
+.picto-cell.category-color-bleu { border-left: 5px solid #1e88e5; }
+.picto-cell.category-color-vert { border-left: 5px solid #43a047; }
+.picto-cell.category-color-jaune { border-left: 5px solid #fdd835; }
+.picto-cell.category-color-orange { border-left: 5px solid #ff9800; }
+.picto-cell.category-color-violet { border-left: 5px solid #8e24aa; }
+.picto-cell.category-color-rose { border-left: 5px solid #ec407a; }
+.picto-cell.category-color-gris { border-left: 5px solid #78909c; }
+
+.picto-cell img {
+  width: 60%;
+  height: 60%;
+  object-fit: contain;
+}
+.picto-cell .emoji-icon {
+  font-size: calc(var(--picto-size) * 0.45);
+  line-height: 1;
+}
+.picto-cell .picto-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-picto);
+  text-align: center;
+  margin-top: 6px;
+  line-height: 1.2;
+  word-break: break-word;
+  max-width: 100%;
+}
+.picto-cell .edit-badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  background: var(--accent);
+  color: white;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  font-size: 12px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+body.edit-mode .picto-cell .edit-badge { display: flex; }
+body.edit-mode .picto-cell { border-style: dashed; }
+
+/* QUICK PHRASES */
+.quick-phrases {
+  display: none;
+  padding: 16px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.quick-phrases.active { display: block; }
+.quick-phrase-group {
+  margin-bottom: 20px;
+}
+.quick-phrase-group h3 {
+  font-size: 16px;
+  color: var(--text-light);
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+.quick-phrase-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 8px;
+}
+.quick-phrase-btn {
+  background: var(--bg-card);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  font-size: 16px;
+  cursor: pointer;
+  text-align: left;
+  color: var(--text);
+  transition: all var(--transition);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.quick-phrase-btn:hover {
+  background: var(--bg-picto-hover);
+  border-color: var(--accent);
+}
+.quick-phrase-btn .qp-icon { font-size: 24px; flex-shrink: 0; }
+
+/* SEARCH */
+.search-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: var(--bg-overlay);
+  z-index: 200;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 80px;
+}
+.search-overlay.active { display: flex; }
+.search-box {
+  background: var(--bg-modal);
+  border-radius: var(--radius);
+  padding: 24px;
+  width: 90%;
+  max-width: 600px;
+  box-shadow: var(--shadow-lg);
+}
+.search-input {
+  width: 100%;
+  padding: 14px 18px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 18px;
+  background: var(--bg-input);
+  color: var(--text);
+  outline: none;
+}
+.search-input:focus { border-color: var(--border-focus); }
+.search-results {
+  margin-top: 16px;
+  max-height: 400px;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.search-result-item {
+  background: var(--bg-picto);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.search-result-item:hover {
+  background: var(--bg-picto-hover);
+  border-color: var(--accent);
+}
+.search-result-item img { width: 48px; height: 48px; object-fit: contain; }
+.search-result-item span { font-size: 12px; text-align: center; margin-top: 4px; color: var(--text); }
+
+/* SETTINGS MODAL */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: var(--bg-overlay);
+  z-index: 300;
+  align-items: center;
+  justify-content: center;
+}
+.modal-overlay.active { display: flex; }
+.modal {
+  background: var(--bg-modal);
+  border-radius: var(--radius);
+  width: 90%;
+  max-width: 700px;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-lg);
+}
+.modal-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.modal-header h2 { font-size: 20px; }
+.modal-close {
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  color: var(--text-light);
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+}
+.modal-close:hover { background: var(--bg-category); }
+.modal-body {
+  padding: 24px;
+  overflow-y: auto;
+  flex: 1;
+}
+.setting-group {
+  margin-bottom: 24px;
+}
+.setting-group h3 {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-light);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 12px;
+}
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.setting-row:last-child { border-bottom: none; }
+.setting-label {
+  font-size: 15px;
+  color: var(--text);
+}
+.setting-label small {
+  display: block;
+  font-size: 12px;
+  color: var(--text-light);
+  margin-top: 2px;
+}
+.setting-control input[type="range"] {
+  width: 120px;
+  accent-color: var(--accent);
+}
+.setting-control select {
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  color: var(--text);
+  font-size: 14px;
+}
+.setting-control input[type="number"] {
+  width: 60px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  text-align: center;
+  background: var(--bg-input);
+  color: var(--text);
+  font-size: 14px;
+}
+.toggle-switch {
+  width: 48px;
+  height: 26px;
+  background: var(--border);
+  border-radius: 13px;
+  position: relative;
+  cursor: pointer;
+  transition: background var(--transition);
+}
+.toggle-switch.active { background: var(--accent); }
+.toggle-switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  background: white;
+  border-radius: 50%;
+  transition: transform var(--transition);
+}
+.toggle-switch.active::after { transform: translateX(22px); }
+
+/* ADD/EDIT PICTOGRAM MODAL */
+.picto-form label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 6px;
+  margin-top: 16px;
+}
+.picto-form label:first-child { margin-top: 0; }
+.picto-form input[type="text"],
+.picto-form select {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 15px;
+  background: var(--bg-input);
+  color: var(--text);
+}
+.picto-form input:focus, .picto-form select:focus {
+  outline: none;
+  border-color: var(--border-focus);
+}
+.picto-form .arasaac-search-results {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+  max-height: 200px;
+  overflow-y: auto;
+}
+.picto-form .arasaac-item {
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px;
+  cursor: pointer;
+  text-align: center;
+  transition: all var(--transition);
+  background: var(--bg-picto);
+}
+.picto-form .arasaac-item:hover,
+.picto-form .arasaac-item.selected {
+  border-color: var(--accent);
+  background: var(--bg-picto-hover);
+}
+.picto-form .arasaac-item img { width: 48px; height: 48px; }
+.modal-footer {
+  padding: 16px 24px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.btn {
+  padding: 10px 24px;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.btn-primary { background: var(--accent); color: white; }
+.btn-primary:hover { opacity: 0.9; }
+.btn-secondary { background: var(--bg-category); color: var(--text); }
+.btn-secondary:hover { opacity: 0.8; }
+.btn-danger { background: var(--danger); color: white; }
+.btn-danger:hover { opacity: 0.9; }
+
+/* KEYBOARD PANEL */
+.keyboard-panel {
+  display: none;
+  background: var(--bg-card);
+  border-top: 2px solid var(--border);
+  padding: 8px 16px 12px;
+  flex-shrink: 0;
+}
+.keyboard-panel.active { display: block; }
+.keyboard-input-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.keyboard-input {
+  flex: 1;
+  padding: 12px 16px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 18px;
+  background: var(--bg-input);
+  color: var(--text);
+}
+.keyboard-input:focus { outline: none; border-color: var(--border-focus); }
+.keyboard-send {
+  padding: 12px 24px;
+  background: var(--success);
+  color: white;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+/* PROFILE SELECTOR */
+.profile-bar {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: var(--bg-overlay);
+  z-index: 400;
+  align-items: center;
+  justify-content: center;
+}
+.profile-bar.active { display: flex; }
+.profile-list {
+  background: var(--bg-modal);
+  border-radius: var(--radius);
+  padding: 32px;
+  max-width: 500px;
+  width: 90%;
+  text-align: center;
+  box-shadow: var(--shadow-lg);
+}
+.profile-list h2 { margin-bottom: 24px; }
+.profile-cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.profile-card {
+  background: var(--bg-picto);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.profile-card:hover { border-color: var(--accent); background: var(--bg-picto-hover); }
+.profile-card.active { border-color: var(--accent); background: var(--bg-picto-hover); }
+.profile-card .profile-icon { font-size: 36px; margin-bottom: 8px; }
+.profile-card .profile-name { font-size: 16px; font-weight: 600; }
+
+/* RESPONSIVE */
+@media (max-width: 1024px) {
+  :root { --grid-cols: 4; }
+}
+@media (max-width: 768px) {
+  :root { --grid-cols: 3; --picto-size: 90px; }
+  .sentence-btn { width: 48px; height: 48px; font-size: 18px; }
+  .sentence-btn.speak { font-size: 24px; }
+  .quick-phrase-list { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+}
+@media (max-width: 480px) {
+  :root { --grid-cols: 3; --picto-size: 80px; }
+  .header-logo { font-size: 16px; }
+  .sentence-bar { padding: 8px 10px; gap: 8px; }
+  .picto-cell .picto-label { font-size: 11px; }
+}
+
+/* FULLSCREEN */
+body.fullscreen .header { display: none; }
+
+/* TOAST */
+.toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--bg-header);
+  color: var(--text-white);
+  padding: 12px 24px;
+  border-radius: var(--radius-sm);
+  font-size: 15px;
+  z-index: 500;
+  transition: transform 0.3s ease;
+  box-shadow: var(--shadow-lg);
+}
+.toast.visible { transform: translateX(-50%) translateY(0); }
+
+/* LOADING */
+.loading-spinner {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.picto-cell img.loading {
+  opacity: 0.3;
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-left">
+    <div class="header-logo">JMessage <span>CAA</span></div>
+  </div>
+  <div class="header-right">
+    <button class="header-btn" id="btnKeyboard" title="Clavier texte">⌨</button>
+    <button class="header-btn" id="btnSearch" title="Rechercher un pictogramme">🔍</button>
+    <button class="header-btn" id="btnEdit" title="Mode édition">✏️</button>
+    <button class="header-btn" id="btnFullscreen" title="Plein écran">⛶</button>
+    <button class="header-btn" id="btnSettings" title="Paramètres">⚙️</button>
+  </div>
+</header>
+
+<!-- SENTENCE BAR -->
+<div class="sentence-bar">
+  <div class="sentence-items" id="sentenceItems"></div>
+  <div class="sentence-actions">
+    <button class="sentence-btn speak" id="btnSpeak" title="Prononcer la phrase">🔊</button>
+    <button class="sentence-btn backspace" id="btnBackspace" title="Effacer le dernier">⌫</button>
+    <button class="sentence-btn clear" id="btnClear" title="Tout effacer">✕</button>
+  </div>
+</div>
+
+<!-- PREDICTION BAR -->
+<div class="prediction-bar" id="predictionBar">
+  <span class="prediction-label">Suggestions :</span>
+</div>
+
+<!-- CATEGORY TABS -->
+<nav class="category-bar" id="categoryBar"></nav>
+
+<!-- MAIN CONTENT -->
+<main class="main-content" id="mainContent">
+  <div class="picto-grid" id="pictoGrid"></div>
+  <div class="quick-phrases" id="quickPhrases"></div>
+</main>
+
+<!-- KEYBOARD PANEL -->
+<div class="keyboard-panel" id="keyboardPanel">
+  <div class="keyboard-input-row">
+    <input type="text" class="keyboard-input" id="keyboardInput" placeholder="Tapez votre message...">
+    <button class="keyboard-send" id="keyboardSend" title="Prononcer">🔊</button>
+  </div>
+</div>
+
+<!-- SEARCH OVERLAY -->
+<div class="search-overlay" id="searchOverlay">
+  <div class="search-box">
+    <input type="text" class="search-input" id="searchInput" placeholder="Rechercher un pictogramme...">
+    <div class="search-results" id="searchResults"></div>
+  </div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Paramètres</h2>
+      <button class="modal-close" id="closeSettings">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="setting-group">
+        <h3>Voix et parole</h3>
+        <div class="setting-row">
+          <div class="setting-label">
+            Voix
+            <small>Sélectionnez la voix de synthèse</small>
+          </div>
+          <div class="setting-control">
+            <select id="settingVoice"></select>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label">Vitesse de la voix</div>
+          <div class="setting-control">
+            <input type="range" id="settingRate" min="0.5" max="2" step="0.1" value="0.9">
+            <span id="settingRateVal">0.9</span>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label">Hauteur de la voix</div>
+          <div class="setting-control">
+            <input type="range" id="settingPitch" min="0.5" max="2" step="0.1" value="1">
+            <span id="settingPitchVal">1.0</span>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label">Volume</div>
+          <div class="setting-control">
+            <input type="range" id="settingVolume" min="0" max="1" step="0.1" value="1">
+            <span id="settingVolumeVal">1.0</span>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label">
+            Prononcer au toucher
+            <small>Chaque pictogramme est prononcé au clic</small>
+          </div>
+          <div class="setting-control">
+            <div class="toggle-switch active" id="settingSpeakOnTap"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <h3>Affichage</h3>
+        <div class="setting-row">
+          <div class="setting-label">Colonnes de la grille</div>
+          <div class="setting-control">
+            <input type="number" id="settingCols" min="2" max="10" value="5">
+          </div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label">
+            Prédiction
+            <small>Affiche les mots suggérés</small>
+          </div>
+          <div class="setting-control">
+            <div class="toggle-switch active" id="settingPrediction"></div>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label">Thème</div>
+          <div class="setting-control">
+            <select id="settingTheme">
+              <option value="">Automatique</option>
+              <option value="light">Clair</option>
+              <option value="dark">Sombre</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <h3>Données</h3>
+        <div class="setting-row">
+          <div class="setting-label">
+            Exporter la configuration
+            <small>Sauvegardez vos pictogrammes et paramètres</small>
+          </div>
+          <div class="setting-control">
+            <button class="btn btn-secondary" id="btnExport">Exporter</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label">
+            Importer une configuration
+          </div>
+          <div class="setting-control">
+            <button class="btn btn-secondary" id="btnImport">Importer</button>
+            <input type="file" id="importFile" accept=".json" hidden>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label">
+            Réinitialiser tout
+            <small>Revenir aux paramètres par défaut</small>
+          </div>
+          <div class="setting-control">
+            <button class="btn btn-danger" id="btnReset">Réinitialiser</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD/EDIT PICTOGRAM MODAL -->
+<div class="modal-overlay" id="pictoModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="pictoModalTitle">Ajouter un pictogramme</h2>
+      <button class="modal-close" id="closePictoModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="picto-form" id="pictoForm">
+        <label>Mot / étiquette</label>
+        <input type="text" id="pictoWord" placeholder="Ex: manger, dormir...">
+
+        <label>Catégorie</label>
+        <select id="pictoCategory"></select>
+
+        <label>Recherche de pictogramme ARASAAC</label>
+        <input type="text" id="pictoArasaacSearch" placeholder="Tapez pour chercher un pictogramme...">
+        <div class="arasaac-search-results" id="arasaacResults"></div>
+
+        <label>Ou choisir un emoji</label>
+        <input type="text" id="pictoEmoji" placeholder="Ex: 🍎 ou collez un emoji">
+
+        <input type="hidden" id="pictoArasaacId">
+        <input type="hidden" id="pictoEditIndex" value="-1">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-danger" id="btnDeletePicto" style="margin-right:auto;display:none">Supprimer</button>
+      <button class="btn btn-secondary" id="btnCancelPicto">Annuler</button>
+      <button class="btn btn-primary" id="btnSavePicto">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+'use strict';
+
+// ── DEFAULT VOCABULARY ──
+const DEFAULT_CATEGORIES = [
+  { id: 'phrases', name: 'Phrases rapides', icon: '⚡', color: 'orange' },
+  { id: 'besoins', name: 'Besoins', icon: '🎯', color: 'rouge' },
+  { id: 'emotions', name: 'Émotions', icon: '💭', color: 'rose' },
+  { id: 'actions', name: 'Actions', icon: '▶', color: 'bleu' },
+  { id: 'personnes', name: 'Personnes', icon: '👤', color: 'violet' },
+  { id: 'lieux', name: 'Lieux', icon: '📍', color: 'vert' },
+  { id: 'temps', name: 'Temps', icon: '🕐', color: 'jaune' },
+  { id: 'sante', name: 'Santé', icon: '🏥', color: 'rouge' },
+  { id: 'nourriture', name: 'Nourriture', icon: '🍽', color: 'orange' },
+  { id: 'objets', name: 'Objets', icon: '📦', color: 'gris' },
+];
+
+const DEFAULT_PICTOS = [
+  // Phrases rapides
+  { word: 'Oui', emoji: '✅', category: 'phrases', arasaacId: 6942 },
+  { word: 'Non', emoji: '❌', category: 'phrases', arasaacId: 5765 },
+  { word: 'Merci', emoji: '🙏', category: 'phrases', arasaacId: 25363 },
+  { word: "S'il vous plaît", emoji: '🤲', category: 'phrases', arasaacId: 6590 },
+  { word: 'Bonjour', emoji: '👋', category: 'phrases', arasaacId: 2838 },
+  { word: 'Au revoir', emoji: '👋', category: 'phrases', arasaacId: 2508 },
+  { word: "Je ne sais pas", emoji: '🤷', category: 'phrases', arasaacId: null },
+  { word: 'Aidez-moi', emoji: '🆘', category: 'phrases', arasaacId: 6458 },
+  { word: "J'ai compris", emoji: '💡', category: 'phrases', arasaacId: null },
+  { word: 'Répétez', emoji: '🔄', category: 'phrases', arasaacId: null },
+  { word: 'Attendez', emoji: '✋', category: 'phrases', arasaacId: 2397 },
+  { word: 'Excusez-moi', emoji: '🙇', category: 'phrases', arasaacId: null },
+  { word: "C'est urgent", emoji: '🚨', category: 'phrases', arasaacId: null },
+  { word: 'Encore', emoji: '🔁', category: 'phrases', arasaacId: null },
+  { word: "J'aime", emoji: '❤️', category: 'phrases', arasaacId: null },
+
+  // Besoins
+  { word: 'Manger', emoji: '🍽️', category: 'besoins', arasaacId: 2490 },
+  { word: 'Boire', emoji: '🥤', category: 'besoins', arasaacId: 2829 },
+  { word: 'Dormir', emoji: '😴', category: 'besoins', arasaacId: 7373 },
+  { word: 'Toilettes', emoji: '🚻', category: 'besoins', arasaacId: 2373 },
+  { word: "J'ai soif", emoji: '💧', category: 'besoins', arasaacId: null },
+  { word: "J'ai faim", emoji: '🤤', category: 'besoins', arasaacId: null },
+  { word: "J'ai froid", emoji: '🥶', category: 'besoins', arasaacId: null },
+  { word: "J'ai chaud", emoji: '🥵', category: 'besoins', arasaacId: null },
+  { word: 'Me laver', emoji: '🚿', category: 'besoins', arasaacId: 3169 },
+  { word: "M'habiller", emoji: '👕', category: 'besoins', arasaacId: null },
+  { word: 'Me reposer', emoji: '🛋️', category: 'besoins', arasaacId: null },
+  { word: "M'asseoir", emoji: '🪑', category: 'besoins', arasaacId: null },
+  { word: 'Me lever', emoji: '🧍', category: 'besoins', arasaacId: null },
+  { word: "Me coucher", emoji: '🛏️', category: 'besoins', arasaacId: null },
+  { word: 'Lunettes', emoji: '👓', category: 'besoins', arasaacId: 2583 },
+
+  // Émotions
+  { word: 'Content', emoji: '😊', category: 'emotions', arasaacId: 2436 },
+  { word: 'Triste', emoji: '😢', category: 'emotions', arasaacId: 6991 },
+  { word: 'En colère', emoji: '😠', category: 'emotions', arasaacId: 2508 },
+  { word: 'Fatigué', emoji: '😫', category: 'emotions', arasaacId: 2573 },
+  { word: 'Anxieux', emoji: '😰', category: 'emotions', arasaacId: null },
+  { word: "J'ai peur", emoji: '😨', category: 'emotions', arasaacId: null },
+  { word: 'Bien', emoji: '👍', category: 'emotions', arasaacId: null },
+  { word: 'Mal', emoji: '👎', category: 'emotions', arasaacId: null },
+  { word: 'Ennuyé', emoji: '😑', category: 'emotions', arasaacId: null },
+  { word: 'Surpris', emoji: '😲', category: 'emotions', arasaacId: null },
+  { word: 'Calme', emoji: '😌', category: 'emotions', arasaacId: null },
+  { word: 'Frustré', emoji: '😤', category: 'emotions', arasaacId: null },
+  { word: 'Heureux', emoji: '😄', category: 'emotions', arasaacId: null },
+  { word: 'Inquiet', emoji: '😟', category: 'emotions', arasaacId: null },
+  { word: 'Confus', emoji: '😕', category: 'emotions', arasaacId: null },
+
+  // Actions
+  { word: 'Aller', emoji: '🚶', category: 'actions', arasaacId: 6355 },
+  { word: 'Venir', emoji: '🙋', category: 'actions', arasaacId: 7111 },
+  { word: 'Regarder', emoji: '👀', category: 'actions', arasaacId: 6710 },
+  { word: 'Écouter', emoji: '👂', category: 'actions', arasaacId: 6494 },
+  { word: 'Parler', emoji: '💬', category: 'actions', arasaacId: 2484 },
+  { word: 'Appeler', emoji: '📞', category: 'actions', arasaacId: 27588 },
+  { word: 'Lire', emoji: '📖', category: 'actions', arasaacId: 6352 },
+  { word: 'Écrire', emoji: '✍️', category: 'actions', arasaacId: 6493 },
+  { word: 'Ouvrir', emoji: '📂', category: 'actions', arasaacId: 6424 },
+  { word: 'Fermer', emoji: '🚪', category: 'actions', arasaacId: 6536 },
+  { word: 'Donner', emoji: '🤝', category: 'actions', arasaacId: 6651 },
+  { word: 'Prendre', emoji: '✊', category: 'actions', arasaacId: 6655 },
+  { word: 'Chercher', emoji: '🔍', category: 'actions', arasaacId: null },
+  { word: 'Attendre', emoji: '⏳', category: 'actions', arasaacId: 2397 },
+  { word: 'Arrêter', emoji: '🛑', category: 'actions', arasaacId: null },
+
+  // Personnes
+  { word: 'Je / Moi', emoji: '🙋', category: 'personnes', arasaacId: 36257 },
+  { word: 'Toi / Vous', emoji: '👉', category: 'personnes', arasaacId: 36258 },
+  { word: 'Famille', emoji: '👨‍👩‍👧‍👦', category: 'personnes', arasaacId: 2569 },
+  { word: 'Conjoint(e)', emoji: '💑', category: 'personnes', arasaacId: null },
+  { word: 'Enfant', emoji: '👧', category: 'personnes', arasaacId: 2524 },
+  { word: 'Médecin', emoji: '👨‍⚕️', category: 'personnes', arasaacId: 2514 },
+  { word: 'Infirmier(e)', emoji: '👩‍⚕️', category: 'personnes', arasaacId: 7072 },
+  { word: 'Ami(e)', emoji: '🤝', category: 'personnes', arasaacId: 2436 },
+  { word: 'Aide-soignant(e)', emoji: '🧑‍⚕️', category: 'personnes', arasaacId: null },
+  { word: 'Kinésithérapeute', emoji: '💪', category: 'personnes', arasaacId: null },
+  { word: 'Orthophoniste', emoji: '🗣️', category: 'personnes', arasaacId: null },
+  { word: 'Voisin', emoji: '🏠', category: 'personnes', arasaacId: null },
+
+  // Lieux
+  { word: 'Maison', emoji: '🏠', category: 'lieux', arasaacId: 2467 },
+  { word: 'Hôpital', emoji: '🏥', category: 'lieux', arasaacId: 7362 },
+  { word: 'Chambre', emoji: '🛏️', category: 'lieux', arasaacId: 2483 },
+  { word: 'Cuisine', emoji: '🍳', category: 'lieux', arasaacId: 2515 },
+  { word: 'Salle de bain', emoji: '🛁', category: 'lieux', arasaacId: 2373 },
+  { word: 'Salon', emoji: '🛋️', category: 'lieux', arasaacId: null },
+  { word: 'Jardin', emoji: '🌳', category: 'lieux', arasaacId: 2568 },
+  { word: 'Dehors', emoji: '🌤️', category: 'lieux', arasaacId: null },
+  { word: 'Pharmacie', emoji: '💊', category: 'lieux', arasaacId: null },
+  { word: 'Magasin', emoji: '🏪', category: 'lieux', arasaacId: null },
+
+  // Temps
+  { word: "Aujourd'hui", emoji: '📅', category: 'temps', arasaacId: null },
+  { word: 'Demain', emoji: '📆', category: 'temps', arasaacId: null },
+  { word: 'Hier', emoji: '⏪', category: 'temps', arasaacId: null },
+  { word: 'Maintenant', emoji: '⏱️', category: 'temps', arasaacId: null },
+  { word: 'Matin', emoji: '🌅', category: 'temps', arasaacId: 2466 },
+  { word: 'Après-midi', emoji: '☀️', category: 'temps', arasaacId: null },
+  { word: 'Soir', emoji: '🌆', category: 'temps', arasaacId: null },
+  { word: 'Nuit', emoji: '🌙', category: 'temps', arasaacId: null },
+  { word: 'Bientôt', emoji: '⏳', category: 'temps', arasaacId: null },
+  { word: 'Plus tard', emoji: '🔜', category: 'temps', arasaacId: null },
+
+  // Santé
+  { word: "J'ai mal", emoji: '🤕', category: 'sante', arasaacId: null },
+  { word: 'Tête', emoji: '🤯', category: 'sante', arasaacId: 2465 },
+  { word: 'Ventre', emoji: '🤢', category: 'sante', arasaacId: null },
+  { word: 'Dos', emoji: '🔙', category: 'sante', arasaacId: null },
+  { word: 'Bras', emoji: '💪', category: 'sante', arasaacId: null },
+  { word: 'Jambe', emoji: '🦵', category: 'sante', arasaacId: null },
+  { word: 'Médicament', emoji: '💊', category: 'sante', arasaacId: 6563 },
+  { word: 'Douleur', emoji: '😣', category: 'sante', arasaacId: 6497 },
+  { word: 'Rendez-vous', emoji: '📋', category: 'sante', arasaacId: null },
+  { word: 'Urgence', emoji: '🚑', category: 'sante', arasaacId: null },
+  { word: 'Fièvre', emoji: '🤒', category: 'sante', arasaacId: null },
+  { word: 'Vertiges', emoji: '😵', category: 'sante', arasaacId: null },
+  { word: 'Nausée', emoji: '🤮', category: 'sante', arasaacId: null },
+  { word: 'Respirer', emoji: '🌬️', category: 'sante', arasaacId: null },
+  { word: 'Allergie', emoji: '🤧', category: 'sante', arasaacId: null },
+
+  // Nourriture
+  { word: 'Eau', emoji: '💧', category: 'nourriture', arasaacId: 2406 },
+  { word: 'Café', emoji: '☕', category: 'nourriture', arasaacId: 2470 },
+  { word: 'Thé', emoji: '🍵', category: 'nourriture', arasaacId: null },
+  { word: 'Jus', emoji: '🧃', category: 'nourriture', arasaacId: null },
+  { word: 'Pain', emoji: '🍞', category: 'nourriture', arasaacId: 2526 },
+  { word: 'Soupe', emoji: '🍲', category: 'nourriture', arasaacId: null },
+  { word: 'Viande', emoji: '🥩', category: 'nourriture', arasaacId: null },
+  { word: 'Poisson', emoji: '🐟', category: 'nourriture', arasaacId: null },
+  { word: 'Légumes', emoji: '🥦', category: 'nourriture', arasaacId: null },
+  { word: 'Fruit', emoji: '🍎', category: 'nourriture', arasaacId: 2495 },
+  { word: 'Dessert', emoji: '🍰', category: 'nourriture', arasaacId: null },
+  { word: 'Lait', emoji: '🥛', category: 'nourriture', arasaacId: null },
+
+  // Objets
+  { word: 'Téléphone', emoji: '📱', category: 'objets', arasaacId: 27588 },
+  { word: 'Télévision', emoji: '📺', category: 'objets', arasaacId: 7007 },
+  { word: 'Livre', emoji: '📚', category: 'objets', arasaacId: 6352 },
+  { word: 'Couverture', emoji: '🛏️', category: 'objets', arasaacId: null },
+  { word: 'Fauteuil roulant', emoji: '♿', category: 'objets', arasaacId: 2618 },
+  { word: 'Clé', emoji: '🔑', category: 'objets', arasaacId: null },
+  { word: 'Argent', emoji: '💰', category: 'objets', arasaacId: null },
+  { word: 'Papier', emoji: '📄', category: 'objets', arasaacId: null },
+  { word: 'Stylo', emoji: '🖊️', category: 'objets', arasaacId: null },
+  { word: 'Musique', emoji: '🎵', category: 'objets', arasaacId: null },
+];
+
+const QUICK_PHRASES = [
+  { group: 'Urgences', phrases: [
+    { text: "J'ai besoin d'aide immédiatement", icon: '🚨' },
+    { text: "Appelez le médecin", icon: '👨‍⚕️' },
+    { text: "J'ai très mal", icon: '😣' },
+    { text: "Je ne me sens pas bien", icon: '🤒' },
+    { text: "Appelez ma famille", icon: '📞' },
+    { text: "J'ai besoin de mes médicaments", icon: '💊' },
+  ]},
+  { group: 'Réponses courantes', phrases: [
+    { text: "Oui, je suis d'accord", icon: '✅' },
+    { text: "Non, merci", icon: '❌' },
+    { text: "Je ne sais pas", icon: '🤷' },
+    { text: "Peut-être", icon: '🤔' },
+    { text: "Pas maintenant, plus tard", icon: '⏳' },
+    { text: "C'est bien, merci", icon: '👍' },
+  ]},
+  { group: 'Besoins quotidiens', phrases: [
+    { text: "J'ai soif, je voudrais de l'eau", icon: '💧' },
+    { text: "J'ai faim", icon: '🍽️' },
+    { text: "Je voudrais aller aux toilettes", icon: '🚻' },
+    { text: "J'ai froid, une couverture s'il vous plaît", icon: '🥶' },
+    { text: "J'ai chaud", icon: '🥵' },
+    { text: "Je voudrais me reposer", icon: '🛋️' },
+    { text: "Pouvez-vous allumer la lumière ?", icon: '💡' },
+    { text: "Pouvez-vous éteindre la lumière ?", icon: '🌙' },
+  ]},
+  { group: 'Communication sociale', phrases: [
+    { text: "Comment allez-vous ?", icon: '👋' },
+    { text: "Je suis content de vous voir", icon: '😊' },
+    { text: "Merci beaucoup pour votre aide", icon: '🙏' },
+    { text: "Bonne journée", icon: '☀️' },
+    { text: "Bonne nuit", icon: '🌙' },
+    { text: "Vous me manquez", icon: '💕' },
+  ]},
+  { group: 'Confort et position', phrases: [
+    { text: "Pouvez-vous m'aider à me lever ?", icon: '🧍' },
+    { text: "Je voudrais m'asseoir", icon: '🪑' },
+    { text: "Pouvez-vous ajuster mon oreiller ?", icon: '🛏️' },
+    { text: "Je voudrais changer de position", icon: '🔄' },
+    { text: "Pouvez-vous ouvrir la fenêtre ?", icon: '🪟' },
+    { text: "Pouvez-vous fermer la porte ?", icon: '🚪' },
+  ]},
+];
+
+// ── STATE ──
+let state = {
+  categories: [],
+  pictos: [],
+  sentence: [],
+  activeCategory: 'phrases',
+  settings: {
+    voiceUri: '',
+    rate: 0.9,
+    pitch: 1.0,
+    volume: 1.0,
+    speakOnTap: true,
+    gridCols: 5,
+    showPrediction: true,
+    theme: '',
+  },
+  frequency: {},
+  bigrams: {},
+  editMode: false,
+};
+
+// ── DOM REFS ──
+const $ = id => document.getElementById(id);
+const sentenceItems = $('sentenceItems');
+const predictionBar = $('predictionBar');
+const categoryBar = $('categoryBar');
+const pictoGrid = $('pictoGrid');
+const quickPhrases = $('quickPhrases');
+const searchOverlay = $('searchOverlay');
+const searchInput = $('searchInput');
+const searchResults = $('searchResults');
+const settingsModal = $('settingsModal');
+const pictoModal = $('pictoModal');
+const toast = $('toast');
+
+// ── PERSISTENCE ──
+function save() {
+  try {
+    localStorage.setItem('caa_state', JSON.stringify({
+      categories: state.categories,
+      pictos: state.pictos,
+      settings: state.settings,
+      frequency: state.frequency,
+      bigrams: state.bigrams,
+    }));
+  } catch(e) {}
+}
+
+function load() {
+  try {
+    const raw = localStorage.getItem('caa_state');
+    if (raw) {
+      const data = JSON.parse(raw);
+      if (data.categories?.length) state.categories = data.categories;
+      else state.categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+      if (data.pictos?.length) state.pictos = data.pictos;
+      else state.pictos = JSON.parse(JSON.stringify(DEFAULT_PICTOS));
+      if (data.settings) state.settings = { ...state.settings, ...data.settings };
+      if (data.frequency) state.frequency = data.frequency;
+      if (data.bigrams) state.bigrams = data.bigrams;
+    } else {
+      state.categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+      state.pictos = JSON.parse(JSON.stringify(DEFAULT_PICTOS));
+    }
+  } catch(e) {
+    state.categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+    state.pictos = JSON.parse(JSON.stringify(DEFAULT_PICTOS));
+  }
+}
+
+// ── ARASAAC ──
+const ARASAAC_IMG = (id) => `https://static.arasaac.org/pictograms/${id}/${id}_300.png`;
+const ARASAAC_API = 'https://api.arasaac.org/v1/pictograms/fr/search/';
+let arasaacCache = {};
+let searchTimeout = null;
+
+async function searchArasaac(query) {
+  if (!query || query.length < 2) return [];
+  if (arasaacCache[query]) return arasaacCache[query];
+  try {
+    const res = await fetch(ARASAAC_API + encodeURIComponent(query));
+    if (!res.ok) return [];
+    const data = await res.json();
+    const results = data.slice(0, 20).map(p => ({
+      id: p._id,
+      keywords: p.keywords.map(k => k.keyword),
+    }));
+    arasaacCache[query] = results;
+    return results;
+  } catch(e) {
+    return [];
+  }
+}
+
+// ── TTS ──
+let synth = window.speechSynthesis;
+let voices = [];
+
+function loadVoices() {
+  voices = synth.getVoices().filter(v => v.lang.startsWith('fr'));
+  if (!voices.length) voices = synth.getVoices();
+  const select = $('settingVoice');
+  select.innerHTML = '';
+  voices.forEach((v, i) => {
+    const opt = document.createElement('option');
+    opt.value = v.voiceURI;
+    opt.textContent = `${v.name} (${v.lang})`;
+    if (v.voiceURI === state.settings.voiceUri) opt.selected = true;
+    select.appendChild(opt);
+  });
+  if (!state.settings.voiceUri && voices.length) {
+    const frVoice = voices.find(v => v.lang.startsWith('fr'));
+    if (frVoice) state.settings.voiceUri = frVoice.voiceURI;
+  }
+}
+synth.onvoiceschanged = loadVoices;
+setTimeout(loadVoices, 500);
+
+function speak(text) {
+  if (!text) return;
+  synth.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = 'fr-FR';
+  utter.rate = state.settings.rate;
+  utter.pitch = state.settings.pitch;
+  utter.volume = state.settings.volume;
+  const voice = voices.find(v => v.voiceURI === state.settings.voiceUri);
+  if (voice) utter.voice = voice;
+  synth.speak(utter);
+}
+
+// ── PREDICTION ENGINE ──
+function recordUsage(word, prevWord) {
+  state.frequency[word] = (state.frequency[word] || 0) + 1;
+  if (prevWord) {
+    if (!state.bigrams[prevWord]) state.bigrams[prevWord] = {};
+    state.bigrams[prevWord][word] = (state.bigrams[prevWord][word] || 0) + 1;
+  }
+  save();
+}
+
+function getPredictions(lastWord) {
+  const predictions = [];
+  const scored = {};
+
+  if (lastWord && state.bigrams[lastWord]) {
+    const bi = state.bigrams[lastWord];
+    for (const [word, count] of Object.entries(bi)) {
+      scored[word] = (scored[word] || 0) + count * 3;
+    }
+  }
+
+  for (const [word, count] of Object.entries(state.frequency)) {
+    scored[word] = (scored[word] || 0) + count;
+  }
+
+  const sorted = Object.entries(scored)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 8);
+
+  for (const [word] of sorted) {
+    const picto = state.pictos.find(p => p.word === word);
+    if (picto) predictions.push(picto);
+  }
+
+  return predictions;
+}
+
+// ── RENDERING ──
+function renderCategories() {
+  categoryBar.innerHTML = '';
+  state.categories.forEach(cat => {
+    const btn = document.createElement('button');
+    btn.className = 'category-tab' + (cat.id === state.activeCategory ? ' active' : '');
+    btn.innerHTML = `${cat.icon} ${cat.name}`;
+    btn.onclick = () => {
+      state.activeCategory = cat.id;
+      renderCategories();
+      renderGrid();
+      quickPhrases.classList.remove('active');
+      pictoGrid.style.display = '';
+    };
+    categoryBar.appendChild(btn);
+  });
+
+  // Quick phrases tab
+  const qpBtn = document.createElement('button');
+  qpBtn.className = 'category-tab' + (state.activeCategory === '_quick' ? ' active' : '');
+  qpBtn.innerHTML = '💬 Phrases prêtes';
+  qpBtn.onclick = () => {
+    state.activeCategory = '_quick';
+    renderCategories();
+    pictoGrid.style.display = 'none';
+    quickPhrases.classList.add('active');
+    renderQuickPhrases();
+  };
+  categoryBar.appendChild(qpBtn);
+}
+
+function getPictoIcon(picto) {
+  if (picto.arasaacId) {
+    return `<img src="${ARASAAC_IMG(picto.arasaacId)}" alt="${picto.word}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><span class="emoji-icon" style="display:none">${picto.emoji || '❓'}</span>`;
+  }
+  return `<span class="emoji-icon">${picto.emoji || '❓'}</span>`;
+}
+
+function renderGrid() {
+  const catPictos = state.pictos.filter(p => p.category === state.activeCategory);
+  const catInfo = state.categories.find(c => c.id === state.activeCategory);
+  const colorClass = catInfo ? `category-color-${catInfo.color}` : '';
+
+  pictoGrid.innerHTML = '';
+  document.documentElement.style.setProperty('--grid-cols', state.settings.gridCols);
+
+  catPictos.forEach((picto, idx) => {
+    const cell = document.createElement('div');
+    cell.className = `picto-cell ${colorClass}`;
+    cell.innerHTML = `
+      ${getPictoIcon(picto)}
+      <span class="picto-label">${picto.word}</span>
+      <span class="edit-badge">✏️</span>
+    `;
+
+    cell.onclick = () => {
+      if (state.editMode) {
+        openEditPicto(picto);
+        return;
+      }
+      addToSentence(picto);
+      if (state.settings.speakOnTap) speak(picto.word);
+
+      const prevWord = state.sentence.length > 1 ? state.sentence[state.sentence.length - 2].word : null;
+      recordUsage(picto.word, prevWord);
+      renderPredictions();
+
+      cell.style.transform = 'scale(0.9)';
+      setTimeout(() => cell.style.transform = '', 150);
+    };
+
+    pictoGrid.appendChild(cell);
+  });
+
+  if (state.editMode) {
+    const addCell = document.createElement('div');
+    addCell.className = 'picto-cell';
+    addCell.style.borderStyle = 'dashed';
+    addCell.style.opacity = '0.6';
+    addCell.innerHTML = `<span class="emoji-icon">➕</span><span class="picto-label">Ajouter</span>`;
+    addCell.onclick = () => openAddPicto();
+    pictoGrid.appendChild(addCell);
+  }
+}
+
+function renderSentence() {
+  sentenceItems.innerHTML = '';
+  state.sentence.forEach((picto, idx) => {
+    const item = document.createElement('div');
+    item.className = 'sentence-item';
+    item.innerHTML = `${getPictoIcon(picto)}<span>${picto.word}</span>`;
+    item.onclick = () => {
+      state.sentence.splice(idx, 1);
+      renderSentence();
+      renderPredictions();
+    };
+    sentenceItems.appendChild(item);
+  });
+  sentenceItems.scrollLeft = sentenceItems.scrollWidth;
+}
+
+function renderPredictions() {
+  if (!state.settings.showPrediction) {
+    predictionBar.classList.add('hidden');
+    return;
+  }
+  predictionBar.classList.remove('hidden');
+  const lastWord = state.sentence.length ? state.sentence[state.sentence.length - 1].word : null;
+  const preds = getPredictions(lastWord);
+
+  predictionBar.innerHTML = '<span class="prediction-label">Suggestions :</span>';
+  if (!preds.length) {
+    predictionBar.innerHTML += '<span style="font-size:13px;color:var(--text-light)">Utilisez l\'app pour que les suggestions apparaissent</span>';
+    return;
+  }
+  preds.forEach(picto => {
+    const item = document.createElement('div');
+    item.className = 'prediction-item';
+    const icon = picto.arasaacId
+      ? `<img src="${ARASAAC_IMG(picto.arasaacId)}" onerror="this.outerHTML='${picto.emoji || ''}'">`
+      : (picto.emoji || '');
+    item.innerHTML = `${icon} ${picto.word}`;
+    item.onclick = () => {
+      addToSentence(picto);
+      if (state.settings.speakOnTap) speak(picto.word);
+      const prevWord = state.sentence.length > 1 ? state.sentence[state.sentence.length - 2].word : null;
+      recordUsage(picto.word, prevWord);
+      renderPredictions();
+    };
+    predictionBar.appendChild(item);
+  });
+}
+
+function renderQuickPhrases() {
+  quickPhrases.innerHTML = '';
+  QUICK_PHRASES.forEach(group => {
+    const div = document.createElement('div');
+    div.className = 'quick-phrase-group';
+    div.innerHTML = `<h3>${group.group}</h3>`;
+    const list = document.createElement('div');
+    list.className = 'quick-phrase-list';
+    group.phrases.forEach(phrase => {
+      const btn = document.createElement('button');
+      btn.className = 'quick-phrase-btn';
+      btn.innerHTML = `<span class="qp-icon">${phrase.icon}</span>${phrase.text}`;
+      btn.onclick = () => {
+        speak(phrase.text);
+        showToast(`🔊 "${phrase.text}"`);
+      };
+      list.appendChild(btn);
+    });
+    div.appendChild(list);
+    quickPhrases.appendChild(div);
+  });
+}
+
+// ── SENTENCE ACTIONS ──
+function addToSentence(picto) {
+  state.sentence.push({ ...picto });
+  renderSentence();
+}
+
+$('btnSpeak').onclick = () => {
+  if (!state.sentence.length) return;
+  const text = state.sentence.map(p => p.word).join(' ');
+  speak(text);
+  showToast(`🔊 "${text}"`);
+};
+
+$('btnBackspace').onclick = () => {
+  state.sentence.pop();
+  renderSentence();
+  renderPredictions();
+};
+
+$('btnClear').onclick = () => {
+  state.sentence = [];
+  renderSentence();
+  renderPredictions();
+};
+
+// ── KEYBOARD ──
+$('btnKeyboard').onclick = () => {
+  const panel = $('keyboardPanel');
+  panel.classList.toggle('active');
+  $('btnKeyboard').classList.toggle('active');
+  if (panel.classList.contains('active')) {
+    $('keyboardInput').focus();
+  }
+};
+
+$('keyboardSend').onclick = () => {
+  const text = $('keyboardInput').value.trim();
+  if (text) {
+    speak(text);
+    showToast(`🔊 "${text}"`);
+    $('keyboardInput').value = '';
+  }
+};
+
+$('keyboardInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') $('keyboardSend').click();
+});
+
+// ── SEARCH ──
+$('btnSearch').onclick = () => {
+  searchOverlay.classList.add('active');
+  searchInput.value = '';
+  searchResults.innerHTML = '';
+  searchInput.focus();
+};
+
+searchOverlay.onclick = (e) => {
+  if (e.target === searchOverlay) searchOverlay.classList.remove('active');
+};
+
+searchInput.oninput = () => {
+  clearTimeout(searchTimeout);
+  const q = searchInput.value.trim().toLowerCase();
+  if (!q) { searchResults.innerHTML = ''; return; }
+
+  // Local search first
+  const localResults = state.pictos.filter(p => p.word.toLowerCase().includes(q));
+  renderSearchResults(localResults, []);
+
+  // Then ARASAAC API
+  searchTimeout = setTimeout(async () => {
+    const arasaacResults = await searchArasaac(q);
+    renderSearchResults(localResults, arasaacResults);
+  }, 400);
+};
+
+function renderSearchResults(local, arasaac) {
+  searchResults.innerHTML = '';
+
+  local.forEach(picto => {
+    const item = document.createElement('div');
+    item.className = 'search-result-item';
+    item.innerHTML = `${getPictoIcon(picto)}<span>${picto.word}</span>`;
+    item.onclick = () => {
+      addToSentence(picto);
+      if (state.settings.speakOnTap) speak(picto.word);
+      recordUsage(picto.word, null);
+      searchOverlay.classList.remove('active');
+      renderPredictions();
+    };
+    searchResults.appendChild(item);
+  });
+
+  arasaac.forEach(result => {
+    if (local.some(p => p.arasaacId === result.id)) return;
+    const item = document.createElement('div');
+    item.className = 'search-result-item';
+    const label = result.keywords[0] || `#${result.id}`;
+    item.innerHTML = `<img src="${ARASAAC_IMG(result.id)}"><span>${label}</span>`;
+    item.onclick = () => {
+      const newPicto = { word: label, emoji: '📎', category: state.activeCategory, arasaacId: result.id };
+      addToSentence(newPicto);
+      if (state.settings.speakOnTap) speak(label);
+      searchOverlay.classList.remove('active');
+    };
+    searchResults.appendChild(item);
+  });
+
+  if (!local.length && !arasaac.length) {
+    searchResults.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:20px;color:var(--text-light)">Aucun résultat</div>';
+  }
+}
+
+// ── EDIT MODE ──
+$('btnEdit').onclick = () => {
+  state.editMode = !state.editMode;
+  document.body.classList.toggle('edit-mode', state.editMode);
+  $('btnEdit').classList.toggle('active', state.editMode);
+  renderGrid();
+  showToast(state.editMode ? '✏️ Mode édition activé' : '✏️ Mode édition désactivé');
+};
+
+function openAddPicto() {
+  $('pictoModalTitle').textContent = 'Ajouter un pictogramme';
+  $('pictoWord').value = '';
+  $('pictoEmoji').value = '';
+  $('pictoArasaacId').value = '';
+  $('pictoEditIndex').value = '-1';
+  $('arasaacResults').innerHTML = '';
+  $('btnDeletePicto').style.display = 'none';
+
+  const catSelect = $('pictoCategory');
+  catSelect.innerHTML = '';
+  state.categories.forEach(cat => {
+    const opt = document.createElement('option');
+    opt.value = cat.id;
+    opt.textContent = cat.name;
+    if (cat.id === state.activeCategory) opt.selected = true;
+    catSelect.appendChild(opt);
+  });
+
+  pictoModal.classList.add('active');
+}
+
+function openEditPicto(picto) {
+  const idx = state.pictos.indexOf(picto);
+  $('pictoModalTitle').textContent = 'Modifier le pictogramme';
+  $('pictoWord').value = picto.word;
+  $('pictoEmoji').value = picto.emoji || '';
+  $('pictoArasaacId').value = picto.arasaacId || '';
+  $('pictoEditIndex').value = idx;
+  $('arasaacResults').innerHTML = '';
+  $('btnDeletePicto').style.display = '';
+
+  const catSelect = $('pictoCategory');
+  catSelect.innerHTML = '';
+  state.categories.forEach(cat => {
+    const opt = document.createElement('option');
+    opt.value = cat.id;
+    opt.textContent = cat.name;
+    if (cat.id === picto.category) opt.selected = true;
+    catSelect.appendChild(opt);
+  });
+
+  pictoModal.classList.add('active');
+}
+
+$('closePictoModal').onclick = () => pictoModal.classList.remove('active');
+$('btnCancelPicto').onclick = () => pictoModal.classList.remove('active');
+
+$('btnSavePicto').onclick = () => {
+  const word = $('pictoWord').value.trim();
+  if (!word) { showToast('Veuillez entrer un mot'); return; }
+
+  const pictoData = {
+    word,
+    emoji: $('pictoEmoji').value.trim() || '📎',
+    category: $('pictoCategory').value,
+    arasaacId: $('pictoArasaacId').value ? parseInt($('pictoArasaacId').value) : null,
+  };
+
+  const idx = parseInt($('pictoEditIndex').value);
+  if (idx >= 0) {
+    state.pictos[idx] = pictoData;
+    showToast('Pictogramme modifié');
+  } else {
+    state.pictos.push(pictoData);
+    showToast('Pictogramme ajouté');
+  }
+
+  save();
+  renderGrid();
+  pictoModal.classList.remove('active');
+};
+
+$('btnDeletePicto').onclick = () => {
+  const idx = parseInt($('pictoEditIndex').value);
+  if (idx >= 0 && confirm('Supprimer ce pictogramme ?')) {
+    state.pictos.splice(idx, 1);
+    save();
+    renderGrid();
+    pictoModal.classList.remove('active');
+    showToast('Pictogramme supprimé');
+  }
+};
+
+// ARASAAC search in edit modal
+let arasaacEditTimeout = null;
+$('pictoArasaacSearch').oninput = () => {
+  clearTimeout(arasaacEditTimeout);
+  const q = $('pictoArasaacSearch').value.trim();
+  if (q.length < 2) { $('arasaacResults').innerHTML = ''; return; }
+
+  arasaacEditTimeout = setTimeout(async () => {
+    $('arasaacResults').innerHTML = '<div class="loading-spinner"></div>';
+    const results = await searchArasaac(q);
+    $('arasaacResults').innerHTML = '';
+    results.slice(0, 15).forEach(r => {
+      const item = document.createElement('div');
+      item.className = 'arasaac-item' + (parseInt($('pictoArasaacId').value) === r.id ? ' selected' : '');
+      item.innerHTML = `<img src="${ARASAAC_IMG(r.id)}"><br><small>${r.keywords[0] || ''}</small>`;
+      item.onclick = () => {
+        $('pictoArasaacId').value = r.id;
+        document.querySelectorAll('.arasaac-item').forEach(el => el.classList.remove('selected'));
+        item.classList.add('selected');
+        if (!$('pictoWord').value) $('pictoWord').value = r.keywords[0] || '';
+      };
+      $('arasaacResults').appendChild(item);
+    });
+  }, 400);
+};
+
+// ── SETTINGS ──
+$('btnSettings').onclick = () => {
+  settingsModal.classList.add('active');
+  loadSettingsUI();
+};
+$('closeSettings').onclick = () => settingsModal.classList.remove('active');
+
+function loadSettingsUI() {
+  $('settingRate').value = state.settings.rate;
+  $('settingRateVal').textContent = state.settings.rate;
+  $('settingPitch').value = state.settings.pitch;
+  $('settingPitchVal').textContent = state.settings.pitch;
+  $('settingVolume').value = state.settings.volume;
+  $('settingVolumeVal').textContent = state.settings.volume;
+  $('settingCols').value = state.settings.gridCols;
+  $('settingTheme').value = state.settings.theme;
+
+  const speakToggle = $('settingSpeakOnTap');
+  speakToggle.classList.toggle('active', state.settings.speakOnTap);
+  speakToggle.onclick = () => {
+    state.settings.speakOnTap = !state.settings.speakOnTap;
+    speakToggle.classList.toggle('active', state.settings.speakOnTap);
+    save();
+  };
+
+  const predToggle = $('settingPrediction');
+  predToggle.classList.toggle('active', state.settings.showPrediction);
+  predToggle.onclick = () => {
+    state.settings.showPrediction = !state.settings.showPrediction;
+    predToggle.classList.toggle('active', state.settings.showPrediction);
+    save();
+    renderPredictions();
+  };
+}
+
+$('settingRate').oninput = function() {
+  state.settings.rate = parseFloat(this.value);
+  $('settingRateVal').textContent = this.value;
+  save();
+};
+$('settingPitch').oninput = function() {
+  state.settings.pitch = parseFloat(this.value);
+  $('settingPitchVal').textContent = this.value;
+  save();
+};
+$('settingVolume').oninput = function() {
+  state.settings.volume = parseFloat(this.value);
+  $('settingVolumeVal').textContent = this.value;
+  save();
+};
+$('settingVoice').onchange = function() {
+  state.settings.voiceUri = this.value;
+  save();
+  speak('Bonjour, je suis votre voix');
+};
+$('settingCols').onchange = function() {
+  state.settings.gridCols = parseInt(this.value) || 5;
+  save();
+  renderGrid();
+};
+$('settingTheme').onchange = function() {
+  state.settings.theme = this.value;
+  document.documentElement.setAttribute('data-theme', this.value);
+  save();
+};
+
+// Export/Import
+$('btnExport').onclick = () => {
+  const data = JSON.stringify({
+    categories: state.categories,
+    pictos: state.pictos,
+    settings: state.settings,
+    frequency: state.frequency,
+    bigrams: state.bigrams,
+    exportDate: new Date().toISOString(),
+  }, null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `jmessage-caa-config-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Configuration exportée');
+};
+
+$('btnImport').onclick = () => $('importFile').click();
+$('importFile').onchange = function() {
+  const file = this.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (data.categories) state.categories = data.categories;
+      if (data.pictos) state.pictos = data.pictos;
+      if (data.settings) state.settings = { ...state.settings, ...data.settings };
+      if (data.frequency) state.frequency = data.frequency;
+      if (data.bigrams) state.bigrams = data.bigrams;
+      save();
+      applyAll();
+      showToast('Configuration importée');
+      settingsModal.classList.remove('active');
+    } catch(err) {
+      showToast('Fichier invalide');
+    }
+  };
+  reader.readAsText(file);
+};
+
+$('btnReset').onclick = () => {
+  if (confirm('Réinitialiser tous les paramètres et pictogrammes ? Cette action est irréversible.')) {
+    localStorage.removeItem('caa_state');
+    state.categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+    state.pictos = JSON.parse(JSON.stringify(DEFAULT_PICTOS));
+    state.settings = {
+      voiceUri: '',
+      rate: 0.9,
+      pitch: 1.0,
+      volume: 1.0,
+      speakOnTap: true,
+      gridCols: 5,
+      showPrediction: true,
+      theme: '',
+    };
+    state.frequency = {};
+    state.bigrams = {};
+    state.sentence = [];
+    applyAll();
+    settingsModal.classList.remove('active');
+    showToast('Réinitialisé aux valeurs par défaut');
+  }
+};
+
+// ── FULLSCREEN ──
+$('btnFullscreen').onclick = () => {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen().catch(() => {});
+    document.body.classList.add('fullscreen');
+  } else {
+    document.exitFullscreen();
+    document.body.classList.remove('fullscreen');
+  }
+};
+
+document.addEventListener('fullscreenchange', () => {
+  if (!document.fullscreenElement) {
+    document.body.classList.remove('fullscreen');
+  }
+});
+
+// ── TOAST ──
+function showToast(msg) {
+  toast.textContent = msg;
+  toast.classList.add('visible');
+  setTimeout(() => toast.classList.remove('visible'), 2500);
+}
+
+// ── KEYBOARD SHORTCUTS ──
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    searchOverlay.classList.remove('active');
+    settingsModal.classList.remove('active');
+    pictoModal.classList.remove('active');
+  }
+  if (e.ctrlKey && e.key === 'Enter') {
+    $('btnSpeak').click();
+  }
+});
+
+// ── INIT ──
+function applyAll() {
+  if (state.settings.theme) {
+    document.documentElement.setAttribute('data-theme', state.settings.theme);
+  }
+  renderCategories();
+  renderGrid();
+  renderSentence();
+  renderPredictions();
+}
+
+load();
+applyAll();
+
+})();
+</script>
+</body>
+</html>
